@@ -11,8 +11,8 @@
 # Output of the go coverage tool, specifically when used with LiteIDE
 *.out
 
-# Dependency directories (uncomment if using dep)
-# vendor/
+# Dependency directories
+vendor/
 
 # Go workspace file
 go.work
@@ -32,3 +32,63 @@ Thumbs.db
 *.tmp
 *.swp
 *.bak
+
+# Build directories
+/build/
+/dist/
+/bin/
+/obj/
+
+# Coverage reports
+coverage.out
+coverage.html
+/coverage/
+!coverage/.gitkeep
+
+# Environment files
+.env
+.env.local
+.env.*.local
+
+# Config files
+#config/*.yaml
+config/*.yml
+config/*.json
+config/*.toml
+
+# Database files
+*.db
+*.sqlite
+*.sqlite3
+
+# Storage directory
+/storage/
+!storage/.gitkeep
+
+# Generated files
+/generated/
+!generated/.gitkeep
+
+# Migration files
+/migrations/
+!migrations/.gitkeep
+
+# Compiled assets
+/assets/compiled/
+!assets/compiled/.gitkeep
+
+# Test results
+/test_results/
+!test_results/.gitkeep
+
+# Temporary directory
+/tmp/
+!tmp/.gitkeep
+
+# Documentation
+/docs/
+!docs/.gitkeep
+
+# Vendor directory
+/vendor/
+!vendor/.gitkeep
