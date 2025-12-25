@@ -51,10 +51,10 @@ coverage.html
 .env.*.local
 
 # Config files
-#config/*.yaml
-config/*.yml
-config/*.json
-config/*.toml
+/config/*.yaml
+/config/*.yml
+/config/*.json
+/config/*.toml
 
 # Database files
 *.db
