@@ -1,7 +1,64 @@
 package main
 
-import "fmt"
+import (
+	"context"
+	"log/slog"
+	"net/http"
+	"os"
+	"os/signal"
+	"syscall"
+	"time"
+
+	"github.com/AmolChougule/StudentManagmentSystem/internal/config"
+)
 
 func main() {
-	fmt.Println("Welcome to the Student Management System!")
+	// load configuration
+	cfg := config.MustLoad()
+	slog.Info("Configuration loaded", "config", cfg)
+
+	// setup routes
+	slog.Info("Setting up routes...")
+
+	router := http.NewServeMux()
+
+	// Endpoint
+	router.HandleFunc("GET /api/Student", func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusOK)
+		w.Write([]byte("OK"))
+	})
+
+	// start the server
+	slog.Info("Starting server on", slog.String("address", cfg.Address))
+
+	// Use channel to handle server errors
+	done := make(chan os.Signal, 1)
+
+	signal.Notify(done, os.Interrupt, syscall.SIGINT, syscall.SIGTERM)
+
+	serve := http.Server{
+		Addr:    cfg.HTTPServer.Address,
+		Handler: router,
+	}
+
+	go func() {
+
+		err := serve.ListenAndServe()
+		//err := http.ListenAndServe(cfg.HTTPServer.Address, router)
+		if err != nil {
+			slog.Error("Failed to start server", "error", err)
+		}
+	}()
+
+	<-done
+	slog.Info("Shutting down the Server")
+
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+
+	// Shutdown the server gracefully
+	if errs := serve.Shutdown(ctx); errs != nil {
+		slog.Error("Failed to shutdown server", "error", errs)
+	}
+	slog.Info("Server exited properly")
 }
