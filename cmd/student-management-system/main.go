@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/AmolChougule/StudentManagmentSystem/internal/config"
+	"github.com/AmolChougule/StudentManagmentSystem/internal/student"
 )
 
 func main() {
@@ -23,10 +24,7 @@ func main() {
 	router := http.NewServeMux()
 
 	// Endpoint
-	router.HandleFunc("GET /api/Student", func(w http.ResponseWriter, r *http.Request) {
-		w.WriteHeader(http.StatusOK)
-		w.Write([]byte("OK"))
-	})
+	router.HandleFunc("POST /api/Student", student.New())
 
 	// start the server
 	slog.Info("Starting server on", slog.String("address", cfg.Address))
@@ -37,7 +35,7 @@ func main() {
 	signal.Notify(done, os.Interrupt, syscall.SIGINT, syscall.SIGTERM)
 
 	serve := http.Server{
-		Addr:    cfg.HTTPServer.Address,
+		Addr:    cfg.Address,
 		Handler: router,
 	}
 
