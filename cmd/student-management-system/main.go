@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/AmolChougule/StudentManagmentSystem/internal/config"
+	"github.com/AmolChougule/StudentManagmentSystem/internal/storage/sqlite"
 	"github.com/AmolChougule/StudentManagmentSystem/internal/student"
 )
 
@@ -18,13 +19,21 @@ func main() {
 	cfg := config.MustLoad()
 	slog.Info("Configuration loaded", "config", cfg)
 
+	// Initialize storage (e.g., SQLite)
+	storageSql, err := sqlite.New(cfg)
+	if err != nil {
+		slog.Error("Failed to initialize storage", "error", err)
+		os.Exit(1)
+	}
+	slog.Info("Storage initialized successfully", slog.String("storage_path", cfg.StoragePath), slog.String("Env", cfg.Env))
+
 	// setup routes
 	slog.Info("Setting up routes...")
-
 	router := http.NewServeMux()
 
 	// Endpoint
-	router.HandleFunc("POST /api/Student", student.New())
+	router.HandleFunc("POST /api/Student", student.New(storageSql))
+	router.HandleFunc("GET /api/Student/{id}", student.GetByID(storageSql))
 
 	// start the server
 	slog.Info("Starting server on", slog.String("address", cfg.Address))
